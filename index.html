@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>No-Buy Jar</title>
+  <style>
+    :root { --primary: #14532d; --bg: #f4f4f0; --card: #ffffff; --text: #1a1a1a; --muted: #666660; }
+    * { box-sizing: border-box; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; max-width: 480px; margin: 0 auto; padding: 1.25rem 1rem 3rem; background: var(--bg); color: var(--text); }
+    .card { background: var(--card); border-radius: 16px; padding: 1.25rem; box-shadow: 0 2px 12px rgba(0,0,0,.05); margin-bottom: 1rem; }
+    
+    /* Total Header */
+    .total { font-size: 2.5rem; font-weight: 800; margin: .15rem 0; color: var(--primary); letter-spacing: -0.02em; }
+    .meta { color: var(--muted); font-size: .82rem; }
+    
+    /* Reminder / Urge Buster Box */
+    .urge-box { background: #ecfdf5; border: 1px solid #a7f3d0; }
+    .urge-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: .5rem; }
+    .urge-title { font-size: .78rem; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: #065f46; }
+    .shuffle-btn { background: #d1fae5; color: #065f46; border: none; padding: .3rem .65rem; border-radius: 8px; font-size: .78rem; font-weight: 600; cursor: pointer; }
+    .urge-quote { font-size: 1.05rem; font-weight: 500; font-style: italic; color: #064e3b; margin: .25rem 0; line-height: 1.4; }
+    
+    /* Form */
+    form { display: grid; gap: .7rem; }
+    input, textarea, button.submit-btn { font-family: inherit; font-size: 1rem; padding: .75rem .9rem; border-radius: 12px; border: 1px solid #dcdcd6; width: 100%; }
+    textarea { resize: vertical; min-height: 64px; }
+    button.submit-btn { background: var(--primary); color: #fff; border: none; font-weight: 600; cursor: pointer; margin-top: .2rem; }
+    button.submit-btn:active { opacity: .9; }
+
+    /* History List */
+    .list-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: .5rem; }
+    .export-btn { background: none; border: 1px solid #dcdcd6; color: var(--muted); font-size: .75rem; padding: .25rem .55rem; border-radius: 6px; cursor: pointer; }
+    ul { list-style: none; padding: 0; margin: 0; }
+    li { padding: .75rem 0; border-bottom: 1px solid #ecece8; }
+    li:last-child { border-bottom: none; }
+    .row-top { display: flex; justify-content: space-between; align-items: baseline; }
+    .item-name { font-weight: 600; font-size: .98rem; }
+    .item-reason { font-size: .88rem; color: #3f3f3c; margin-top: .25rem; background: #f9f9f7; padding: .4rem .6rem; border-radius: 8px; border-left: 3px solid #86efac; }
+    .del-btn { background: none; border: none; color: #a1a1aa; font-size: 1.1rem; cursor: pointer; padding: 0 0 0 .5rem; }
+  </style>
+</head>
+<body>
+
+  <!-- Total Card -->
+  <div class="card">
+    <div class="meta">Total resisted</div>
+    <div class="total" id="total">£0.00</div>
+    <div class="meta" id="count">0 temptations defeated</div>
+  </div>
+
+  <!-- Urge-Buster Reminder Card -->
+  <div class="card urge-box" id="urgeBox">
+    <div class="urge-header">
+      <span class="urge-title">✨ Past You Says...</span>
+      <button type="button" class="shuffle-btn" id="nextReasonBtn">Next reminder ↻</button>
+    </div>
+    <div class="urge-quote" id="urgeQuote">Log your first skipped purchase with a reason below to build your personal motivation deck!</div>
+    <div class="meta" id="urgeContext"></div>
+  </div>
+
+  <!-- Input Form -->
+  <div class="card">
+    <form id="logForm">
+      <input type="number" id="amount" step="0.01" min="0.01" placeholder="Amount skipped (£)" required />
+      <input type="text" id="note" placeholder="What did you skip? (e.g. Takeaway pizza)" required />
+      <textarea id="reason" placeholder="Why did you say no? (e.g. Trying to save £500 for my trip, plus I have food in the fridge)"></textarea>
+      <button type="submit" class="submit-btn">Save Win & Reason</button>
+    </form>
+  </div>
+
+  <!-- History Log -->
+  <div class="card">
+    <div class="list-header">
+      <span class="meta" style="font-weight:600;">Your Wins</span>
+      <button type="button" class="export-btn" id="exportBtn">Export CSV</button>
+    </div>
+    <ul id="list"></ul>
+  </div>
+
+  <script>
+    const KEY = 'nobuy_entries_v2';
+    let currentReasonIndex = 0;
+
+    const load = () => JSON.parse(localStorage.getItem(KEY) || '[]');
+    const save = (d) => localStorage.setItem(KEY, JSON.stringify(d));
+    const fmt = (n) => new Intl.NumberFormat('en-GB', { style: 'currency', currency: 'GBP' }).format(n);
+
+    function showReminder(entries) {
+      const withReasons = entries.filter(e => e.reason && e.reason.trim().length > 0);
+      const quoteEl = document.getElementById('urgeQuote');
+      const ctxEl = document.getElementById('urgeContext');
+      const btn = document.getElementById('nextReasonBtn');
+
+      if (withReasons.length === 0) {
+        quoteEl.textContent = "Log a reason when you skip a buy--it will appear here whenever you need a boost.";
+        ctxEl.textContent = "";
+        btn.style.display = 'none';
+        return;
+      }
+
+      btn.style.display = withReasons.length > 1 ? 'inline-block' : 'none';
+      if (currentReasonIndex >= withReasons.length) currentReasonIndex = 0;
+      const item = withReasons[currentReasonIndex];
+      quoteEl.textContent = `"${item.reason}"`;
+      ctxEl.textContent = `-- Written when you skipped ${item.note} (${fmt(item.amount)}) on ${item.date}`;
+    }
+
+    function render() {
+      const entries = load();
+      const sum = entries.reduce((acc, e) => acc + e.amount, 0);
+      document.getElementById('total').textContent = fmt(sum);
+      document.getElementById('count').textContent = `${entries.length} ${entries.length === 1 ? 'temptation' : 'temptations'} defeated`;
+
+      showReminder(entries);
+
+      const list = document.getElementById('list');
+      if (entries.length === 0) {
+        list.innerHTML = `<li class="meta">No entries yet. Your future self will thank you!</li>`;
+        return;
+      }
+
+      list.innerHTML = entries.slice().reverse().map((e, revIdx) => {
+        const realIdx = entries.length - 1 - revIdx;
+        const reasonHtml = e.reason ? `<div class="item-reason">"${e.reason}"</div>` : '';
+        return `
+          <li>
+            <div class="row-top">
+              <span><span class="item-name">${e.note}</span> <span class="meta">· ${e.date}</span></span>
+              <span><strong>${fmt(e.amount)}</strong><button class="del-btn" onclick="deleteEntry(${realIdx})" title="Delete">×</button></span>
+            </div>
+            ${reasonHtml}
+          </li>`;
+      }).join('');
+    }
+
+    window.deleteEntry = (idx) => {
+      const entries = load();
+      entries.splice(idx, 1);
+      save(entries);
+      render();
+    };
+
+    document.getElementById('nextReasonBtn').addEventListener('click', () => {
+      const entries = load().filter(e => e.reason && e.reason.trim().length > 0);
+      if (entries.length > 1) {
+        currentReasonIndex = (currentReasonIndex + 1) % entries.length;
+        showReminder(load());
+      }
+    });
+
+    document.getElementById('logForm').addEventListener('submit', (ev) => {
+      ev.preventDefault();
+      const amount = parseFloat(document.getElementById('amount').value);
+      const note = document.getElementById('note').value.trim();
+      const reason = document.getElementById('reason').value.trim();
+      if (!amount || amount <= 0) return;
+
+      const entries = load();
+      entries.push({ amount, note, reason, date: new Date().toLocaleDateString('en-GB') });
+      save(entries);
+
+      // Show the newly added reason right away if present
+      const withReasons = entries.filter(e => e.reason && e.reason.trim().length > 0);
+      if (reason) currentReasonIndex = withReasons.length - 1;
+
+      ev.target.reset();
+      render();
+    });
+
+    document.getElementById('exportBtn').addEventListener('click', () => {
+      const entries = load();
+      if (!entries.length) return alert('Nothing to export yet!');
+      const csv = ['Date,Item,Amount_GBP,Reason', ...entries.map(e =>
+        `"${e.date}","${e.note.replace(/"/g, '""')}",${e.amount.toFixed(2)},"${(e.reason || '').replace(/"/g, '""')}"`
+      )].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `nobuy-jar-${new Date().toISOString().slice(0,10)}.csv`;
+      a.click();
+    });
+
+    render();
+  </script>
+</body>
+</html>
