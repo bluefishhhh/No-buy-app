@@ -5,88 +5,548 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="No-Buy Jar" />
+  <meta name="theme-color" content="#14532d" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#0b1f14" media="(prefers-color-scheme: dark)" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%2314532d'/%3E%3Ctext x='90' y='118' font-size='90' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='800'%3E%C2%A3%3C/text%3E%3C/svg%3E" />
   <title>No-Buy Jar</title>
   <style>
-    :root { --primary: #14532d; --bg: #f4f4f0; --card: #ffffff; --text: #1a1a1a; --muted: #666660; }
-    * { box-sizing: border-box; }
-    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; max-width: 480px; margin: 0 auto; padding: 1.25rem 1rem 3rem; background: var(--bg); color: var(--text); }
-    .card { background: var(--card); border-radius: 16px; padding: 1.25rem; box-shadow: 0 2px 12px rgba(0,0,0,.05); margin-bottom: 1rem; }
-    
-    /* Total Header */
-    .total { font-size: 2.5rem; font-weight: 800; margin: .15rem 0; color: var(--primary); letter-spacing: -0.02em; }
-    .meta { color: var(--muted); font-size: .82rem; }
-    
-    /* Reminder / Urge Buster Box */
-    .urge-box { background: #ecfdf5; border: 1px solid #a7f3d0; }
-    .urge-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: .5rem; }
-    .urge-title { font-size: .78rem; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: #065f46; }
-    .shuffle-btn { background: #d1fae5; color: #065f46; border: none; padding: .3rem .65rem; border-radius: 8px; font-size: .78rem; font-weight: 600; cursor: pointer; }
-    .urge-quote { font-size: 1.05rem; font-weight: 500; font-style: italic; color: #064e3b; margin: .25rem 0; line-height: 1.4; }
-    
-    /* Form */
-    form { display: grid; gap: .7rem; }
-    input, textarea, button.submit-btn { font-family: inherit; font-size: 1rem; padding: .75rem .9rem; border-radius: 12px; border: 1px solid #dcdcd6; width: 100%; }
-    textarea { resize: vertical; min-height: 64px; }
-    button.submit-btn { background: var(--primary); color: #fff; border: none; font-weight: 600; cursor: pointer; margin-top: .2rem; }
-    button.submit-btn:active { opacity: .9; }
+    :root {
+      --primary: #14532d;
+      --primary-hover: #166534;
+      --primary-soft: #ecfdf5;
+      --primary-border: #a7f3d0;
+      --primary-text: #065f46;
+      --sold: #1d4ed8;
+      --sold-soft: #eff6ff;
+      --sold-border: #bfdbfe;
+      --sold-text: #1e40af;
+      --bg: #f4f4f0;
+      --card: #ffffff;
+      --surface: #f9f9f7;
+      --border: #dcdcd6;
+      --divider: #ecece8;
+      --text: #1a1a1a;
+      --muted: #666660;
+      --danger: #b91c1c;
+    }
 
-    /* History List */
-    .list-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: .5rem; }
-    .export-btn { background: none; border: 1px solid #dcdcd6; color: var(--muted); font-size: .75rem; padding: .25rem .55rem; border-radius: 6px; cursor: pointer; }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --primary: #22c55e;
+        --primary-hover: #16a34a;
+        --primary-soft: #0c2618;
+        --primary-border: #1e5234;
+        --primary-text: #86efac;
+        --sold: #60a5fa;
+        --sold-soft: #0f1d36;
+        --sold-border: #1e3a8a;
+        --sold-text: #93c5fd;
+        --bg: #111312;
+        --card: #1a1d1b;
+        --surface: #232724;
+        --border: #333834;
+        --divider: #272b28;
+        --text: #f3f4f2;
+        --muted: #9ca39d;
+        --danger: #f87171;
+      }
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 1.1rem 1rem 5rem;
+      background: var(--bg);
+      color: var(--text);
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 1.15rem 1.25rem;
+      box-shadow: 0 2px 12px rgba(0,0,0,.05);
+      margin-bottom: .9rem;
+    }
+
+    /* Tabs */
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--card);
+      padding: .3rem;
+      border-radius: 14px;
+      gap: .3rem;
+      margin-bottom: .9rem;
+      box-shadow: 0 2px 10px rgba(0,0,0,.04);
+    }
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: .92rem;
+      font-weight: 600;
+      padding: .6rem .5rem;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: background .15s, color .15s;
+    }
+    .tab-btn.active-nobuy {
+      background: var(--primary);
+      color: #fff;
+    }
+    .tab-btn.active-sold {
+      background: var(--sold);
+      color: #fff;
+    }
+    @media (prefers-color-scheme: dark) {
+      .tab-btn.active-nobuy { color: #052e16; }
+      .tab-btn.active-sold { color: #0b1930; }
+    }
+
+    /* Summary Header */
+    .total-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: .5rem;
+    }
+    .total {
+      font-size: 2.35rem;
+      font-weight: 800;
+      margin: .1rem 0;
+      color: var(--primary);
+      letter-spacing: -0.02em;
+    }
+    .meta { color: var(--muted); font-size: .82rem; }
+    .breakdown {
+      display: flex;
+      gap: .75rem;
+      flex-wrap: wrap;
+      font-size: .8rem;
+      color: var(--muted);
+      margin-top: .25rem;
+    }
+    .breakdown strong { color: var(--text); }
+
+    /* Goal Bar */
+    .goal-wrap {
+      margin-top: .85rem;
+      padding-top: .75rem;
+      border-top: 1px solid var(--divider);
+    }
+    .goal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: .82rem;
+      margin-bottom: .4rem;
+    }
+    .goal-track {
+      height: 10px;
+      background: var(--surface);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--divider);
+    }
+    .goal-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--primary), #16a34a);
+      border-radius: 999px;
+      transition: width .3s ease;
+    }
+    .link-btn {
+      background: none;
+      border: none;
+      color: var(--primary);
+      font-family: inherit;
+      font-size: .78rem;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 0;
+    }
+    .goal-editor {
+      display: none;
+      gap: .5rem;
+      margin-top: .6rem;
+    }
+    .goal-editor.open { display: grid; grid-template-columns: 1fr 1fr auto; }
+    .goal-editor input { padding: .45rem .6rem; font-size: .85rem; }
+
+    /* Urge Buster Box */
+    .urge-box { background: var(--primary-soft); border: 1px solid var(--primary-border); }
+    .urge-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: .45rem; }
+    .urge-title { font-size: .76rem; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--primary-text); }
+    .shuffle-btn { background: rgba(16,185,129,.18); color: var(--primary-text); border: none; padding: .3rem .65rem; border-radius: 8px; font-size: .76rem; font-weight: 600; cursor: pointer; }
+    .urge-quote { font-size: 1.02rem; font-weight: 500; font-style: italic; color: var(--primary-text); margin: .2rem 0; line-height: 1.4; }
+
+    /* Form */
+    form { display: grid; gap: .65rem; }
+    input, textarea, select, button.submit-btn {
+      font-family: inherit;
+      font-size: .96rem;
+      padding: .72rem .85rem;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      width: 100%;
+    }
+    textarea { resize: vertical; min-height: 60px; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: .65rem; }
+    button.submit-btn {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: .15rem;
+    }
+    button.submit-btn.sold-submit { background: var(--sold); }
+    @media (prefers-color-scheme: dark) {
+      button.submit-btn { color: #052e16; }
+      button.submit-btn.sold-submit { color: #0b1930; }
+    }
+    .cancel-edit {
+      background: none;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      border-radius: 10px;
+      padding: .5rem;
+      font-size: .85rem;
+      cursor: pointer;
+      display: none;
+    }
+    .cancel-edit.show { display: block; }
+
+    /* List Header & Actions */
+    .list-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: .5rem;
+      margin-bottom: .6rem;
+      flex-wrap: wrap;
+    }
+    .btn-group { display: flex; gap: .35rem; flex-wrap: wrap; }
+    .chip-btn {
+      background: none;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-family: inherit;
+      font-size: .74rem;
+      padding: .25rem .55rem;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+    .filter-select {
+      padding: .45rem .65rem;
+      font-size: .82rem;
+      margin-bottom: .5rem;
+      background: var(--surface);
+    }
+
     ul { list-style: none; padding: 0; margin: 0; }
-    li { padding: .75rem 0; border-bottom: 1px solid #ecece8; }
+    li { padding: .7rem 0; border-bottom: 1px solid var(--divider); }
     li:last-child { border-bottom: none; }
-    .row-top { display: flex; justify-content: space-between; align-items: baseline; }
-    .item-name { font-weight: 600; font-size: .98rem; }
-    .item-reason { font-size: .88rem; color: #3f3f3c; margin-top: .25rem; background: #f9f9f7; padding: .4rem .6rem; border-radius: 8px; border-left: 3px solid #86efac; }
-    .del-btn { background: none; border: none; color: #a1a1aa; font-size: 1.1rem; cursor: pointer; padding: 0 0 0 .5rem; }
+    .row-top { display: flex; justify-content: space-between; align-items: baseline; gap: .5rem; }
+    .item-name { font-weight: 600; font-size: .96rem; }
+    .tag {
+      display: inline-block;
+      font-size: .68rem;
+      font-weight: 600;
+      padding: .1rem .4rem;
+      border-radius: 6px;
+      background: var(--surface);
+      color: var(--muted);
+      border: 1px solid var(--divider);
+      margin-left: .3rem;
+      vertical-align: middle;
+    }
+    .item-reason {
+      font-size: .86rem;
+      color: var(--text);
+      opacity: .88;
+      margin-top: .28rem;
+      background: var(--surface);
+      padding: .4rem .6rem;
+      border-radius: 8px;
+      border-left: 3px solid var(--primary-border);
+    }
+    .item-reason.sold-note { border-left-color: var(--sold-border); }
+    .row-actions { display: inline-flex; align-items: center; gap: .2rem; flex-shrink: 0; }
+    .icon-btn {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 1rem;
+      cursor: pointer;
+      padding: .1rem .3rem;
+    }
+    .icon-btn.del:hover { color: var(--danger); }
+
+    /* Views */
+    .view { display: none; }
+    .view.active { display: block; }
+
+    /* Toast Undo */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 1.25rem;
+      transform: translateX(-50%) translateY(120%);
+      background: #1f2937;
+      color: #fff;
+      padding: .65rem 1rem;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      gap: .85rem;
+      font-size: .88rem;
+      box-shadow: 0 8px 24px rgba(0,0,0,.25);
+      transition: transform .22s ease;
+      z-index: 50;
+      max-width: calc(100% - 2rem);
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); }
+    .toast button {
+      background: none;
+      border: none;
+      color: #86efac;
+      font-weight: 700;
+      font-size: .88rem;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    .backup-bar {
+      display: flex;
+      justify-content: center;
+      gap: .75rem;
+      margin-top: .5rem;
+    }
   </style>
 </head>
 <body>
 
-  <!-- Total Card -->
-  <div class="card">
-    <div class="meta">Total resisted</div>
-    <div class="total" id="total">£0.00</div>
-    <div class="meta" id="count">0 temptations defeated</div>
+  <!-- Tabs -->
+  <div class="tabs" role="tablist">
+    <button type="button" class="tab-btn active-nobuy" id="tabNoBuy" role="tab" aria-selected="true">No-Buy Jar</button>
+    <button type="button" class="tab-btn" id="tabSold" role="tab" aria-selected="false">Sold Items</button>
   </div>
 
-  <!-- Urge-Buster Reminder Card -->
-  <div class="card urge-box" id="urgeBox">
-    <div class="urge-header">
-      <span class="urge-title">✨ Past You Says...</span>
-      <button type="button" class="shuffle-btn" id="nextReasonBtn">Next reminder ↻</button>
+  <!-- Combined Summary + Goal Card -->
+  <div class="card">
+    <div class="total-row">
+      <div class="meta" id="summaryLabel">Combined total (resisted + sold)</div>
+      <div class="meta" id="summaryCount">0 entries</div>
     </div>
-    <div class="urge-quote" id="urgeQuote">Log your first skipped purchase with a reason below to build your personal motivation deck!</div>
-    <div class="meta" id="urgeContext"></div>
-  </div>
-
-  <!-- Input Form -->
-  <div class="card">
-    <form id="logForm">
-      <input type="number" id="amount" step="0.01" min="0.01" placeholder="Amount skipped (£)" required />
-      <input type="text" id="note" placeholder="What did you skip? (e.g. Takeaway pizza)" required />
-      <textarea id="reason" placeholder="Why did you say no? (e.g. Trying to save £500 for my trip, plus I have food in the fridge)"></textarea>
-      <button type="submit" class="submit-btn">Save Win & Reason</button>
-    </form>
-  </div>
-
-  <!-- History Log -->
-  <div class="card">
-    <div class="list-header">
-      <span class="meta" style="font-weight:600;">Your Wins</span>
-      <button type="button" class="export-btn" id="exportBtn">Export CSV</button>
+    <div class="total" id="combinedTotal">£0.00</div>
+    <div class="breakdown">
+      <span>No-Buy: <strong id="nobuyTotal">£0.00</strong></span>
+      <span>Sold: <strong id="soldTotal">£0.00</strong></span>
     </div>
-    <ul id="list"></ul>
+
+    <div class="goal-wrap">
+      <div class="goal-header">
+        <span id="goalText" class="meta">No savings goal set</span>
+        <button type="button" class="link-btn" id="toggleGoalBtn">Set goal</button>
+      </div>
+      <div class="goal-track" id="goalTrack" style="display:none;">
+        <div class="goal-fill" id="goalFill"></div>
+      </div>
+      <div class="goal-editor" id="goalEditor">
+        <input type="text" id="goalNameInput" placeholder="Goal (e.g. Trip)" />
+        <input type="number" id="goalAmountInput" step="1" min="1" placeholder="Target (£)" />
+        <button type="button" class="chip-btn" id="saveGoalBtn" style="color:var(--primary);border-color:var(--primary);">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== NO-BUY VIEW ==================== -->
+  <div id="viewNoBuy" class="view active">
+    <div class="card urge-box">
+      <div class="urge-header">
+        <span class="urge-title">✨ Past You Says...</span>
+        <button type="button" class="shuffle-btn" id="nextReasonBtn">Next reminder ↻</button>
+      </div>
+      <div class="urge-quote" id="urgeQuote">Log a reason when you skip a buy—it will appear here whenever you need a boost.</div>
+      <div class="meta" id="urgeContext"></div>
+    </div>
+
+    <div class="card">
+      <form id="nobuyForm">
+        <div class="form-row">
+          <input type="number" id="nbAmount" step="0.01" min="0.01" placeholder="Amount skipped (£)" required />
+          <select id="nbCategory">
+            <option value="General">General</option>
+            <option value="Takeaway">Takeaway / Food</option>
+            <option value="Coffee">Coffee / Treats</option>
+            <option value="Clothes">Clothes</option>
+            <option value="Tech">Tech / Gadgets</option>
+            <option value="Home">Home</option>
+            <option value="Entertainment">Entertainment</option>
+          </select>
+        </div>
+        <input type="text" id="nbNote" placeholder="What did you skip? (e.g. Takeaway pizza)" required />
+        <textarea id="nbReason" placeholder="Why did you say no? (e.g. Saving for my trip, food in the fridge)"></textarea>
+        <button type="submit" class="submit-btn" id="nbSubmitBtn">Save Win & Reason</button>
+        <button type="button" class="cancel-edit" id="nbCancelEdit">Cancel edit</button>
+      </form>
+    </div>
+
+    <div class="card">
+      <div class="list-header">
+        <span class="meta" style="font-weight:600;">Your Wins</span>
+        <div class="btn-group">
+          <button type="button" class="chip-btn" id="exportNbCsv">Export CSV</button>
+        </div>
+      </div>
+      <select id="nbFilter" class="filter-select" aria-label="Filter no-buy entries">
+        <option value="ALL">All categories</option>
+      </select>
+      <ul id="nbList"></ul>
+    </div>
+  </div>
+
+  <!-- ==================== SOLD VIEW ==================== -->
+  <div id="viewSold" class="view">
+    <div class="card">
+      <form id="soldForm">
+        <div class="form-row">
+          <input type="number" id="sAmount" step="0.01" min="0.01" placeholder="Sale amount (£)" required />
+          <select id="sCategory">
+            <option value="Clothes">Clothes</option>
+            <option value="Tech">Tech / Gadgets</option>
+            <option value="Home">Home / Furniture</option>
+            <option value="Books/Media">Books / Media</option>
+            <option value="Hobby">Hobby / Gear</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+        <input type="text" id="sNote" placeholder="What did you sell? (e.g. Old jacket)" required />
+        <textarea id="sPlatform" placeholder="Platform or notes (optional, e.g. Vinted, after fees)"></textarea>
+        <button type="submit" class="submit-btn sold-submit" id="sSubmitBtn">Log Sold Item</button>
+        <button type="button" class="cancel-edit" id="sCancelEdit">Cancel edit</button>
+      </form>
+    </div>
+
+    <div class="card">
+      <div class="list-header">
+        <span class="meta" style="font-weight:600;">Items Sold</span>
+        <div class="btn-group">
+          <button type="button" class="chip-btn" id="exportSoldCsv">Export CSV</button>
+        </div>
+      </div>
+      <select id="sFilter" class="filter-select" aria-label="Filter sold entries">
+        <option value="ALL">All categories</option>
+      </select>
+      <ul id="sList"></ul>
+    </div>
+  </div>
+
+  <!-- Backup / Restore Footer -->
+  <div class="backup-bar">
+    <button type="button" class="chip-btn" id="backupJsonBtn">Backup All (JSON)</button>
+    <button type="button" class="chip-btn" id="restoreJsonBtn">Restore Backup</button>
+    <input type="file" id="restoreFileInput" accept=".json,application/json" style="display:none;" />
+  </div>
+
+  <!-- Undo Toast -->
+  <div class="toast" id="toast" role="status" aria-live="polite">
+    <span id="toastMsg">Entry deleted</span>
+    <button type="button" id="undoBtn">Undo</button>
   </div>
 
   <script>
-    const KEY = 'nobuy_entries_v2';
-    let currentReasonIndex = 0;
+    const KEYS = {
+      nobuy: 'nobuy_entries_v2', // preserved from original app
+      sold: 'nobuy_sold_v1',
+      goal: 'nobuy_goal_v1'
+    };
 
-    const load = () => JSON.parse(localStorage.getItem(KEY) || '[]');
-    const save = (d) => localStorage.setItem(KEY, JSON.stringify(d));
+    let activeTab = 'nobuy';
+    let currentReasonIndex = 0;
+    let editState = { nobuy: null, sold: null };
+    let lastDeleted = null;
+    let toastTimer = null;
+
+    const read = (k, fallback) => {
+      try { return JSON.parse(localStorage.getItem(k)) ?? fallback; }
+      catch { return fallback; }
+    };
+    const write = (k, v) => localStorage.setItem(k, JSON.stringify(v));
     const fmt = (n) => new Intl.NumberFormat('en-GB', { style: 'currency', currency: 'GBP' }).format(n);
+    const escapeHtml = (str = '') => String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+
+    const loadNoBuy = () => read(KEYS.nobuy, []);
+    const loadSold = () => read(KEYS.sold, []);
+    const loadGoal = () => read(KEYS.goal, { name: '', target: 0 });
+
+    function showToast(message, undoPayload) {
+      lastDeleted = undoPayload;
+      document.getElementById('toastMsg').textContent = message;
+      document.getElementById('undoBtn').style.display = undoPayload ? 'inline' : 'none';
+      const toast = document.getElementById('toast');
+      toast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.remove('show');
+        lastDeleted = null;
+      }, 4500);
+    }
+
+    document.getElementById('undoBtn').addEventListener('click', () => {
+      if (!lastDeleted) return;
+      const { type, item, index } = lastDeleted;
+      const key = type === 'nobuy' ? KEYS.nobuy : KEYS.sold;
+      const arr = read(key, []);
+      arr.splice(Math.min(index, arr.length), 0, item);
+      write(key, arr);
+      lastDeleted = null;
+      document.getElementById('toast').classList.remove('show');
+      render();
+    });
+
+    function switchTab(tab) {
+      activeTab = tab;
+      document.getElementById('viewNoBuy').classList.toggle('active', tab === 'nobuy');
+      document.getElementById('viewSold').classList.toggle('active', tab === 'sold');
+      const nbBtn = document.getElementById('tabNoBuy');
+      const sBtn = document.getElementById('tabSold');
+      nbBtn.className = 'tab-btn' + (tab === 'nobuy' ? ' active-nobuy' : '');
+      sBtn.className = 'tab-btn' + (tab === 'sold' ? ' active-sold' : '');
+      nbBtn.setAttribute('aria-selected', tab === 'nobuy');
+      sBtn.setAttribute('aria-selected', tab === 'sold');
+    }
+    document.getElementById('tabNoBuy').addEventListener('click', () => switchTab('nobuy'));
+    document.getElementById('tabSold').addEventListener('click', () => switchTab('sold'));
+
+    // Goal Editor
+    const goalEditor = document.getElementById('goalEditor');
+    document.getElementById('toggleGoalBtn').addEventListener('click', () => {
+      const g = loadGoal();
+      document.getElementById('goalNameInput').value = g.name || '';
+      document.getElementById('goalAmountInput').value = g.target > 0 ? g.target : '';
+      goalEditor.classList.toggle('open');
+    });
+    document.getElementById('saveGoalBtn').addEventListener('click', () => {
+      const name = document.getElementById('goalNameInput').value.trim();
+      const target = parseFloat(document.getElementById('goalAmountInput').value) || 0;
+      write(KEYS.goal, { name, target: target > 0 ? target : 0 });
+      goalEditor.classList.remove('open');
+      render();
+    });
 
     function showReminder(entries) {
       const withReasons = entries.filter(e => e.reason && e.reason.trim().length > 0);
@@ -95,7 +555,7 @@
       const btn = document.getElementById('nextReasonBtn');
 
       if (withReasons.length === 0) {
-        quoteEl.textContent = "Log a reason when you skip a buy--it will appear here whenever you need a boost.";
+        quoteEl.textContent = "Log a reason when you skip a buy—it will appear here whenever you need a boost.";
         ctxEl.textContent = "";
         btn.style.display = 'none';
         return;
@@ -105,82 +565,267 @@
       if (currentReasonIndex >= withReasons.length) currentReasonIndex = 0;
       const item = withReasons[currentReasonIndex];
       quoteEl.textContent = `"${item.reason}"`;
-      ctxEl.textContent = `-- Written when you skipped ${item.note} (${fmt(item.amount)}) on ${item.date}`;
+      ctxEl.textContent = `— Written when you skipped ${item.note} (${fmt(item.amount)}) on ${item.date}`;
     }
 
-    function render() {
-      const entries = load();
-      const sum = entries.reduce((acc, e) => acc + e.amount, 0);
-      document.getElementById('total').textContent = fmt(sum);
-      document.getElementById('count').textContent = `${entries.length} ${entries.length === 1 ? 'temptation' : 'temptations'} defeated`;
+    function populateFilter(selectEl, entries) {
+      const current = selectEl.value;
+      const cats = [...new Set(entries.map(e => e.category).filter(Boolean))].sort();
+      selectEl.innerHTML = `<option value="ALL">All categories (${entries.length})</option>` +
+        cats.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+      selectEl.value = cats.includes(current) ? current : 'ALL';
+      selectEl.style.display = cats.length > 1 ? 'block' : 'none';
+    }
 
-      showReminder(entries);
+    function renderList(listEl, entries, filterVal, type) {
+      const filtered = entries
+        .map((item, idx) => ({ item, idx }))
+        .filter(({ item }) => filterVal === 'ALL' || item.category === filterVal)
+        .reverse();
 
-      const list = document.getElementById('list');
-      if (entries.length === 0) {
-        list.innerHTML = `<li class="meta">No entries yet. Your future self will thank you!</li>`;
+      if (filtered.length === 0) {
+        listEl.innerHTML = `<li class="meta">${entries.length === 0 ? 'No entries yet.' : 'No entries in this category.'}</li>`;
         return;
       }
 
-      list.innerHTML = entries.slice().reverse().map((e, revIdx) => {
-        const realIdx = entries.length - 1 - revIdx;
-        const reasonHtml = e.reason ? `<div class="item-reason">"${e.reason}"</div>` : '';
+      listEl.innerHTML = filtered.map(({ item: e, idx }) => {
+        const noteText = type === 'nobuy' ? e.reason : e.platform;
+        const noteHtml = noteText
+          ? `<div class="item-reason ${type === 'sold' ? 'sold-note' : ''}">${type === 'nobuy' ? '"' : ''}${escapeHtml(noteText)}${type === 'nobuy' ? '"' : ''}</div>`
+          : '';
+        const tagHtml = e.category ? `<span class="tag">${escapeHtml(e.category)}</span>` : '';
         return `
           <li>
             <div class="row-top">
-              <span><span class="item-name">${e.note}</span> <span class="meta">· ${e.date}</span></span>
-              <span><strong>${fmt(e.amount)}</strong><button class="del-btn" onclick="deleteEntry(${realIdx})" title="Delete">×</button></span>
+              <span>
+                <span class="item-name">${escapeHtml(e.note)}</span>${tagHtml}
+                <div class="meta">${escapeHtml(e.date)}</div>
+              </span>
+              <span class="row-actions">
+                <strong>${fmt(e.amount)}</strong>
+                <button type="button" class="icon-btn" onclick="editEntry('${type}', ${idx})" title="Edit">✎</button>
+                <button type="button" class="icon-btn del" onclick="deleteEntry('${type}', ${idx})" title="Delete">×</button>
+              </span>
             </div>
-            ${reasonHtml}
+            ${noteHtml}
           </li>`;
       }).join('');
     }
 
-    window.deleteEntry = (idx) => {
-      const entries = load();
-      entries.splice(idx, 1);
-      save(entries);
+    function render() {
+      const nbEntries = loadNoBuy();
+      const sEntries = loadSold();
+
+      const nbSum = nbEntries.reduce((acc, e) => acc + Number(e.amount || 0), 0);
+      const sSum = sEntries.reduce((acc, e) => acc + Number(e.amount || 0), 0);
+      const combined = nbSum + sSum;
+
+      document.getElementById('combinedTotal').textContent = fmt(combined);
+      document.getElementById('nobuyTotal').textContent = fmt(nbSum);
+      document.getElementById('soldTotal').textContent = fmt(sSum);
+      const totalCount = nbEntries.length + sEntries.length;
+      document.getElementById('summaryCount').textContent = `${totalCount} ${totalCount === 1 ? 'entry' : 'entries'}`;
+
+      // Goal progress
+      const goal = loadGoal();
+      const goalText = document.getElementById('goalText');
+      const goalTrack = document.getElementById('goalTrack');
+      const goalFill = document.getElementById('goalFill');
+      const goalBtn = document.getElementById('toggleGoalBtn');
+
+      if (goal.target > 0) {
+        const pct = Math.min(100, Math.round((combined / goal.target) * 100));
+        const rem = Math.max(0, goal.target - combined);
+        const label = goal.name ? `${goal.name}: ` : 'Goal: ';
+        goalText.textContent = pct >= 100
+          ? `${label}Reached ${fmt(goal.target)}! 🎉`
+          : `${label}${pct}% (${fmt(rem)} to go)`;
+        goalTrack.style.display = 'block';
+        goalFill.style.width = `${pct}%`;
+        goalBtn.textContent = 'Edit goal';
+      } else {
+        goalText.textContent = 'No savings goal set';
+        goalTrack.style.display = 'none';
+        goalBtn.textContent = 'Set goal';
+      }
+
+      showReminder(nbEntries);
+
+      const nbFilter = document.getElementById('nbFilter');
+      const sFilter = document.getElementById('sFilter');
+      populateFilter(nbFilter, nbEntries);
+      populateFilter(sFilter, sEntries);
+
+      renderList(document.getElementById('nbList'), nbEntries, nbFilter.value, 'nobuy');
+      renderList(document.getElementById('sList'), sEntries, sFilter.value, 'sold');
+    }
+
+    document.getElementById('nbFilter').addEventListener('change', render);
+    document.getElementById('sFilter').addEventListener('change', render);
+
+    window.deleteEntry = (type, idx) => {
+      const key = type === 'nobuy' ? KEYS.nobuy : KEYS.sold;
+      const entries = read(key, []);
+      if (idx < 0 || idx >= entries.length) return;
+      const [removed] = entries.splice(idx, 1);
+      write(key, entries);
+      if (editState[type] === idx) resetEdit(type);
       render();
+      showToast(`Deleted "${removed.note}"`, { type, item: removed, index: idx });
     };
 
+    window.editEntry = (type, idx) => {
+      const entries = type === 'nobuy' ? loadNoBuy() : loadSold();
+      const e = entries[idx];
+      if (!e) return;
+      editState[type] = idx;
+      if (type === 'nobuy') {
+        document.getElementById('nbAmount').value = e.amount;
+        document.getElementById('nbCategory').value = e.category || 'General';
+        document.getElementById('nbNote').value = e.note || '';
+        document.getElementById('nbReason').value = e.reason || '';
+        document.getElementById('nbSubmitBtn').textContent = 'Update Win';
+        document.getElementById('nbCancelEdit').classList.add('show');
+        document.getElementById('nbNote').focus();
+      } else {
+        document.getElementById('sAmount').value = e.amount;
+        document.getElementById('sCategory').value = e.category || 'Clothes';
+        document.getElementById('sNote').value = e.note || '';
+        document.getElementById('sPlatform').value = e.platform || '';
+        document.getElementById('sSubmitBtn').textContent = 'Update Sold Item';
+        document.getElementById('sCancelEdit').classList.add('show');
+        document.getElementById('sNote').focus();
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
+    function resetEdit(type) {
+      editState[type] = null;
+      if (type === 'nobuy') {
+        document.getElementById('nobuyForm').reset();
+        document.getElementById('nbSubmitBtn').textContent = 'Save Win & Reason';
+        document.getElementById('nbCancelEdit').classList.remove('show');
+      } else {
+        document.getElementById('soldForm').reset();
+        document.getElementById('sSubmitBtn').textContent = 'Log Sold Item';
+        document.getElementById('sCancelEdit').classList.remove('show');
+      }
+    }
+    document.getElementById('nbCancelEdit').addEventListener('click', () => resetEdit('nobuy'));
+    document.getElementById('sCancelEdit').addEventListener('click', () => resetEdit('sold'));
+
     document.getElementById('nextReasonBtn').addEventListener('click', () => {
-      const entries = load().filter(e => e.reason && e.reason.trim().length > 0);
+      const entries = loadNoBuy().filter(e => e.reason && e.reason.trim().length > 0);
       if (entries.length > 1) {
         currentReasonIndex = (currentReasonIndex + 1) % entries.length;
-        showReminder(load());
+        showReminder(loadNoBuy());
       }
     });
 
-    document.getElementById('logForm').addEventListener('submit', (ev) => {
+    document.getElementById('nobuyForm').addEventListener('submit', (ev) => {
       ev.preventDefault();
-      const amount = parseFloat(document.getElementById('amount').value);
-      const note = document.getElementById('note').value.trim();
-      const reason = document.getElementById('reason').value.trim();
-      if (!amount || amount <= 0) return;
+      const amount = parseFloat(document.getElementById('nbAmount').value);
+      const category = document.getElementById('nbCategory').value;
+      const note = document.getElementById('nbNote').value.trim();
+      const reason = document.getElementById('nbReason').value.trim();
+      if (!amount || amount <= 0 || !note) return;
 
-      const entries = load();
-      entries.push({ amount, note, reason, date: new Date().toLocaleDateString('en-GB') });
-      save(entries);
-
-      // Show the newly added reason right away if present
-      const withReasons = entries.filter(e => e.reason && e.reason.trim().length > 0);
-      if (reason) currentReasonIndex = withReasons.length - 1;
-
-      ev.target.reset();
+      const entries = loadNoBuy();
+      if (editState.nobuy !== null) {
+        const old = entries[editState.nobuy];
+        entries[editState.nobuy] = { ...old, amount, category, note, reason };
+      } else {
+        entries.push({ amount, category, note, reason, date: new Date().toLocaleDateString('en-GB') });
+        if (reason) {
+          const withReasons = entries.filter(e => e.reason && e.reason.trim().length > 0);
+          currentReasonIndex = withReasons.length - 1;
+        }
+      }
+      write(KEYS.nobuy, entries);
+      resetEdit('nobuy');
       render();
     });
 
-    document.getElementById('exportBtn').addEventListener('click', () => {
-      const entries = load();
-      if (!entries.length) return alert('Nothing to export yet!');
-      const csv = ['Date,Item,Amount_GBP,Reason', ...entries.map(e =>
-        `"${e.date}","${e.note.replace(/"/g, '""')}",${e.amount.toFixed(2)},"${(e.reason || '').replace(/"/g, '""')}"`
-      )].join('\n');
-      const blob = new Blob([csv], { type: 'text/csv' });
+    document.getElementById('soldForm').addEventListener('submit', (ev) => {
+      ev.preventDefault();
+      const amount = parseFloat(document.getElementById('sAmount').value);
+      const category = document.getElementById('sCategory').value;
+      const note = document.getElementById('sNote').value.trim();
+      const platform = document.getElementById('sPlatform').value.trim();
+      if (!amount || amount <= 0 || !note) return;
+
+      const entries = loadSold();
+      if (editState.sold !== null) {
+        const old = entries[editState.sold];
+        entries[editState.sold] = { ...old, amount, category, note, platform };
+      } else {
+        entries.push({ amount, category, note, platform, date: new Date().toLocaleDateString('en-GB') });
+      }
+      write(KEYS.sold, entries);
+      resetEdit('sold');
+      render();
+    });
+
+    function downloadFile(content, filename, mime) {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = `nobuy-jar-${new Date().toISOString().slice(0,10)}.csv`;
+      a.href = url;
+      a.download = filename;
       a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    const csvCell = (v = '') => `"${String(v).replace(/"/g, '""')}"`;
+
+    document.getElementById('exportNbCsv').addEventListener('click', () => {
+      const entries = loadNoBuy();
+      if (!entries.length) return showToast('No no-buy entries to export', null);
+      const csv = '\uFEFF' + ['Date,Category,Item,Amount_GBP,Reason', ...entries.map(e =>
+        [csvCell(e.date), csvCell(e.category || 'General'), csvCell(e.note), Number(e.amount).toFixed(2), csvCell(e.reason || '')].join(',')
+      )].join('\n');
+      downloadFile(csv, `nobuy-jar-${new Date().toISOString().slice(0,10)}.csv`, 'text/csv;charset=utf-8');
+    });
+
+    document.getElementById('exportSoldCsv').addEventListener('click', () => {
+      const entries = loadSold();
+      if (!entries.length) return showToast('No sold items to export', null);
+      const csv = '\uFEFF' + ['Date,Category,Item,Amount_GBP,Notes', ...entries.map(e =>
+        [csvCell(e.date), csvCell(e.category || 'Other'), csvCell(e.note), Number(e.amount).toFixed(2), csvCell(e.platform || '')].join(',')
+      )].join('\n');
+      downloadFile(csv, `sold-items-${new Date().toISOString().slice(0,10)}.csv`, 'text/csv;charset=utf-8');
+    });
+
+    document.getElementById('backupJsonBtn').addEventListener('click', () => {
+      const payload = {
+        nobuy: loadNoBuy(),
+        sold: loadSold(),
+        goal: loadGoal(),
+        exportedAt: new Date().toISOString()
+      };
+      downloadFile(JSON.stringify(payload, null, 2), `nobuy-backup-${new Date().toISOString().slice(0,10)}.json`, 'application/json');
+    });
+
+    const restoreInput = document.getElementById('restoreFileInput');
+    document.getElementById('restoreJsonBtn').addEventListener('click', () => restoreInput.click());
+    restoreInput.addEventListener('change', (ev) => {
+      const file = ev.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const data = JSON.parse(reader.result);
+          if (Array.isArray(data.nobuy)) write(KEYS.nobuy, data.nobuy);
+          if (Array.isArray(data.sold)) write(KEYS.sold, data.sold);
+          if (data.goal && typeof data.goal === 'object') write(KEYS.goal, data.goal);
+          render();
+          showToast('Backup restored!', null);
+        } catch {
+          showToast('Invalid backup file', null);
+        }
+        restoreInput.value = '';
+      };
+      reader.readAsText(file);
     });
 
     render();
